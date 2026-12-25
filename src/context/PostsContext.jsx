@@ -3,27 +3,54 @@ import { createContext, useContext, useEffect, useState } from "react";
 const PostsContext = createContext(null);
 
 const API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=8";
+const LOCAL_POSTS_KEY = "pink-blog-local-posts";
 
-const FALLBACK_POSTS = [
+const STARTER_POSTS = [
   {
-    id: "fallback-1",
-    title: "Welcome to the Pink Blog",
-    author: "Cassiopeia",
-    body: "Sample post loaded automatically because JSONPlaceholder could not be reached on this network.",
-    createdAt: "Local fallback",
+    id: "starter-1",
+    title: "Welcome to My React Blog",
+    author: "Nardi",
+    body: 'Thanks for stopping by! This blog is built with React, React Router, and the Context API. Click "New Post" in the navbar to publish a draft—it stays saved in your browser even after a refresh.',
+    createdAt: "Featured",
   },
   {
-    id: "fallback-2",
-    title: "Testing New Post Drafts",
+    id: "starter-2",
+    title: "5 Small Habits for Better Coding Focus",
     author: "Cassiopeia",
-    body: "Click New Post in the navigation bar to publish a draft and see it appear at the top of the feed.",
-    createdAt: "Local fallback",
+    body: "Breaking big tasks into small components, committing often to Git, and verifying one route at a time makes debugging much calmer.",
+    createdAt: "2 days ago",
+  },
+  {
+    id: "starter-3",
+    title: "Designing with Soft Pastels",
+    author: "Nardi",
+    body: "Custom CSS properties keep rose backgrounds, pill buttons, and high-contrast plum text consistent across every page.",
+    createdAt: "3 days ago",
   },
 ];
 
+function readLocalPosts() {
+  try {
+    const raw = localStorage.getItem(LOCAL_POSTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalPosts(posts) {
+  try {
+    localStorage.setItem(LOCAL_POSTS_KEY, JSON.stringify(posts));
+  } catch {
+    // Ignore storage quota or privacy-mode errors
+  }
+}
+
 function normalizeApiPost(post) {
   return {
-    id: post.id,
+    id: `api-${post.id}`,
     title: post.title,
     author: `Writer #${post.userId}`,
     body: post.body,
@@ -31,11 +58,31 @@ function normalizeApiPost(post) {
   };
 }
 
+function mergeUniquePosts(localPosts, feedPosts) {
+  const seen = new Set();
+  const merged = [];
+
+  for (const post of [...localPosts, ...feedPosts]) {
+    const key = String(post.id);
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(post);
+    }
+  }
+
+  return merged;
+}
+
 export function PostsProvider({ children }) {
-  const [posts, setPosts] = useState([]);
+  const [localPosts, setLocalPosts] = useState(() => readLocalPosts());
+  const [feedPosts, setFeedPosts] = useState(STARTER_POSTS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [usingFallback, setUsingFallback] = useState(false);
+
+  useEffect(() => {
+    writeLocalPosts(localPosts);
+  }, [localPosts]);
 
   useEffect(() => {
     let ignore = false;
@@ -52,11 +99,15 @@ export function PostsProvider({ children }) {
         }
         const data = await response.json();
         if (!ignore) {
-          setPosts(Array.isArray(data) ? data.map(normalizeApiPost) : []);
+          const normalized = Array.isArray(data)
+            ? data.map(normalizeApiPost)
+            : [];
+          setFeedPosts(normalized.length > 0 ? normalized : STARTER_POSTS);
+          setUsingFallback(normalized.length === 0);
         }
       } catch (err) {
         if (!ignore) {
-          setPosts(FALLBACK_POSTS);
+          setFeedPosts(STARTER_POSTS);
           setUsingFallback(true);
           setError(err instanceof Error ? err.message : "Failed to fetch");
         }
@@ -83,9 +134,11 @@ export function PostsProvider({ children }) {
       createdAt: "Just now",
     };
 
-    setPosts((prev) => [newPost, ...prev]);
+    setLocalPosts((prev) => [newPost, ...prev]);
     setError("");
   }
+
+  const posts = mergeUniquePosts(localPosts, feedPosts);
 
   function getPostById(id) {
     return posts.find((post) => String(post.id) === String(id));
