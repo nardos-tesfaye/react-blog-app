@@ -138,6 +138,12 @@ export function PostsProvider({ children }) {
     setError("");
   }
 
+  function deletePost(id) {
+    setLocalPosts((prev) =>
+      prev.filter((post) => String(post.id) !== String(id)),
+    );
+  }
+
   const posts = mergeUniquePosts(localPosts, feedPosts);
 
   function getPostById(id) {
@@ -152,6 +158,7 @@ export function PostsProvider({ children }) {
         error,
         usingFallback,
         addPost,
+        deletePost,
         getPostById,
       }}
     >

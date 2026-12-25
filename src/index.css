@@ -160,6 +160,25 @@ a {
   background: var(--accent-hover);
 }
 
+.btn-delete {
+  margin-top: 0.75rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid #e11d48;
+  background: transparent;
+  color: #be123c;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.btn-delete:hover {
+  background: #ffe4e6;
+}
+
 .post-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

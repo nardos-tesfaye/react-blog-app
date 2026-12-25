@@ -1,12 +1,19 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { usePosts } from "../context/PostsContext";
 import StatusMessage from "../components/StatusMessage";
 
 export default function PostDetailPage() {
   const { id } = useParams();
-  const { getPostById, loading, error } = usePosts();
+  const navigate = useNavigate();
+  const { getPostById, deletePost, loading, error } = usePosts();
 
   const post = getPostById(id);
+
+  function handleDelete() {
+    if (!post) return;
+    deletePost(post.id);
+    navigate("/", { replace: true });
+  }
 
   return (
     <article className="page detail-page">
@@ -46,6 +53,15 @@ export default function PostDetailPage() {
               <span>By {post.author}</span>
               <span>{post.createdAt}</span>
             </div>
+            {String(post.id).startsWith("local-") && (
+              <button
+                type="button"
+                className="btn-delete"
+                onClick={handleDelete}
+              >
+                Delete post
+              </button>
+            )}
           </header>
 
           <div className="detail-body">
