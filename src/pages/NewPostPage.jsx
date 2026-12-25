@@ -56,7 +56,7 @@ export default function NewPostPage() {
     setErrors((prev) => ({ ...prev, [name]: nextErrors[name] || "" }));
   }
 
-  function handleSUbmit(event) {
+  function handleSubmit(event) {
     event.preventDefault();
 
     setTouched({ title: true, author: true, body: true });

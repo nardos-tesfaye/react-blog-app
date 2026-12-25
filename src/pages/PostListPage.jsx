@@ -4,7 +4,7 @@ import PostCard from "../components/PostCard";
 import StatusMessage from "../components/StatusMessage";
 
 export default function PostListPage() {
-  const { posts, loading, error } = usePosts();
+  const { posts, loading, error, usingFallback } = usePosts();
 
   return (
     <section className="page">
@@ -28,23 +28,26 @@ export default function PostListPage() {
         />
       )}
 
-      {!loading && error && (
-        <StatusMessage
-          variant="error"
-          title="Could not load posts"
-          message={error}
-        />
-      )}
-
-      {!loading && !error && posts.length == 0 && (
+      {!loading && usingFallback && (
         <StatusMessage
           variant="empty"
-          title="No posts yet"
-          message="Be the first to publish a post using the form."
+          title="Offline / DNS fallback active"
+          message="Showing local sample posts because JSONPlaceholder could not be reached."
         />
       )}
 
-      {!loading && !error && posts.length > 0 && (
+      {!loading &&
+        error &&
+        posts.length ===
+          0(
+            <StatusMessage
+              variant="error"
+              title="Could not load posts"
+              message={error}
+            />,
+          )}
+
+      {!loading && posts.length > 0 && (
         <div className="post-grid">
           {posts.map((post) => (
             <PostCard key={post.id} post={post} />
