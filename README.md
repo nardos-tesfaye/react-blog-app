@@ -1,16 +1,43 @@
-# React + Vite
+# React Blog App
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A responsive blog web application built with **React**, **Vite**, and **React Router**. It supports browsing posts, creating and persisting local drafts via `localStorage`, deleting local drafts, and automated deployment to GitHub Pages.
 
-Currently, two official plugins are available:
+## Live Demo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Live Site:** https://nardos-tesfaye.github.io/react-blog-app/
+- **Repository:** https://github.com/nardos-tesfaye/react-blog-app
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Post Feed (`/`):** View blog posts with clean styling and responsive layout.
+- **Create New Post (`/new`):** Add local draft posts saved automatically to `localStorage` so they persist across refreshes.
+- **Post Detail & Delete:** Open individual posts and delete locally created drafts with the **Delete post** button (redirects back to `/`).
+- **About Page (`/about`):** Dedicated page with app information.
+- **404 Fallback:** Custom *404 — Page not found* page for unmatched routes with a button to return to posts.
+- **Client-Side Routing on GitHub Pages:** Configured with `basename={import.meta.env.BASE_URL}` in `BrowserRouter` and a `404.html` fallback copy during build so routes work properly under the `/react-blog-app/` subpath.
 
-## Expanding the Oxlint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- **Frontend:** React, JavaScript (ES6+), CSS
+- **Build Tool:** Vite
+- **Routing:** React Router (`BrowserRouter`)
+- **State & Storage:** React Context (`PostsContext`) + `localStorage`
+- **Deployment:** GitHub Actions & GitHub Pages
+
+## Project Structure
+
+```text
+react-blog-app/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml        # GitHub Actions build & deploy workflow
+├── src/
+│   ├── context/
+│   │   └── PostsContext.jsx  # Hybrid API / localStorage state management
+│   ├── pages/
+│   │   └── PostDetailPage.jsx# Post detail view with local draft delete button
+│   ├── index.css             # App theme and styles
+│   ├── App.jsx               # Routes and layout
+│   └── main.jsx              # Entry point with BrowserRouter basename
+├── vite.config.js            # Vite config with base: "/react-blog-app/"
+└── package.json
